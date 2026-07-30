@@ -1,0 +1,1 @@
+/Users/beae/Documents/workspace/my-test-shopify/AGENTS.md
