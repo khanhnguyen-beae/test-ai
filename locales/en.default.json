@@ -1,4 +1,10 @@
 {
+  "general": {
+    "slider": {
+      "previous_slide": "Previous slide",
+      "next_slide": "Next slide"
+    }
+  },
   "404": {
     "title": "404",
     "not_found": "Page not found.",

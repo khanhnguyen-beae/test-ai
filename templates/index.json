@@ -1,20 +1,69 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
       "type": "hello-world",
       "settings": {}
+    },
+    "hero_slideshow": {
+      "type": "swiper-slider",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "subheading": "New Season",
+            "heading": "Wrapped in Warmth",
+            "button_label": "Shop Collection",
+            "button_style": "arrow",
+            "overlay_opacity": 35,
+            "overlay_direction": "to right",
+            "content_position_horizontal": "left",
+            "content_position_vertical": "bottom",
+            "show_overlay": true
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "subheading": "Little Moments",
+            "heading": "Feel at Home",
+            "button_label": "Explore Now",
+            "button_style": "arrow",
+            "overlay_opacity": 35,
+            "overlay_direction": "to right",
+            "content_position_horizontal": "left",
+            "content_position_vertical": "bottom",
+            "show_overlay": true
+          }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": {
+            "subheading": "Best Sellers",
+            "heading": "Timeless Essentials",
+            "button_label": "View All",
+            "button_style": "arrow",
+            "overlay_opacity": 35,
+            "overlay_direction": "to right",
+            "content_position_horizontal": "left",
+            "content_position_vertical": "bottom",
+            "show_overlay": true
+          }
+        }
+      },
+      "block_order": ["slide_1", "slide_2", "slide_3"],
+      "settings": {
+        "slide_height": "560px",
+        "slide_effect": "slide",
+        "enable_autoplay": true,
+        "autoplay_delay": 5,
+        "enable_loop": true,
+        "show_navigation": true,
+        "show_pagination": true,
+        "nav_color": "#ffffff",
+        "nav_background": "#000000",
+        "content_color": "#ffffff"
+      }
     }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["main", "hero_slideshow"]
 }

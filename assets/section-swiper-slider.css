@@ -1,0 +1,664 @@
+/* =======================================================
+   Hero Slideshow — Pebble Style
+   ======================================================= */
+
+/* ── Wrapper ── */
+.ss-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #f0ebe6;
+}
+
+/* ── Swiper container ── */
+.ss-swiper {
+  width: 100%;
+  height: var(--ss-height, 560px);
+  min-height: 300px;
+}
+
+/* ── Slide ── */
+.ss-slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── Media ── */
+.ss-slide__media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ss-slide__media picture {
+  display: block;
+  width: 100%;
+  height: 100% !important;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.ss-slide__media img,
+.ss-slide__img {
+  width: 100%;
+  height: 100% !important;   /* always fill the slide height */
+  object-fit: cover !important;
+  object-position: center;
+  display: block;
+  max-width: 100%;
+  will-change: transform;
+  transform-origin: center center;
+}
+
+/* ── Ken Burns: zoom in then back out ── */
+@keyframes ss-zoom-pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+.ss-slide__img.ss-img--animate,
+.ss-placeholder-svg.ss-img--animate {
+  animation: ss-zoom-pulse 8s cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+}
+
+/* ── Placeholder ── */
+.ss-slide__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e8ddd5 0%, #c4b8ae 100%);
+}
+
+.ss-placeholder-svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  object-fit: cover;
+}
+
+/* ── Overlay ── */
+.ss-slide__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    var(--overlay-direction, to right),
+    rgba(0, 0, 0, var(--overlay-opacity, 0.35)) 0%,
+    rgba(0, 0, 0, 0) 60%
+  );
+  pointer-events: none;
+}
+
+/* ── Content area ── */
+.ss-slide__content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  padding: 48px 60px 72px;
+}
+
+/* Horizontal positioning */
+.ss-pos-h--left   { justify-content: flex-start; text-align: left; }
+.ss-pos-h--center { justify-content: center;     text-align: center; }
+.ss-pos-h--right  { justify-content: flex-end;   text-align: right; }
+
+/* Vertical positioning */
+.ss-pos-v--top    { align-items: flex-start; }
+.ss-pos-v--middle { align-items: center; }
+.ss-pos-v--bottom { align-items: flex-end; }
+
+.ss-slide__content-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  color: var(--ss-content-color, #fff);
+}
+
+/* ── Subheading ── */
+.ss-slide__subheading {
+  font-family: var(--font-primary--family, sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: inherit;
+  margin: 0;
+}
+
+/* ── Heading ── */
+.ss-slide__heading {
+  font-family: var(--font-primary--family, sans-serif);
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: inherit;
+  margin: 0;
+  word-break: break-word;
+}
+
+/* ── Body text ── */
+.ss-slide__text {
+  font-family: var(--font-primary--family, sans-serif);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: inherit;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.ss-slide__text p { margin: 0; }
+
+/* ── Button ── */
+.ss-slide__btn-wrap {
+  margin-top: 4px;
+}
+
+.ss-slide__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: var(--font-primary--family, sans-serif);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+/* =======================================================
+   Pill + Arrow button — Pebble exact hover effect
+   ======================================================= */
+
+/* 1. Keyframe: arrow slides out right, reappears from left, loops */
+@keyframes ss-arrow-cycle {
+  0%   { transform: translateX(0);    opacity: 1; }
+  30%  { transform: translateX(120%); opacity: 0; }
+  31%  { transform: translateX(-120%);opacity: 0; }
+  60%  { transform: translateX(0);    opacity: 1; }
+  100% { transform: translateX(0);    opacity: 1; }
+}
+
+.ss-btn--arrow {
+  /* Layout */
+  padding: 8px 8px 8px 22px;
+  gap: 12px;
+  border-radius: 50px;
+  border: none;
+
+  /* Default colours */
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+
+  /* Stacking context for the expanding blob */
+  position: relative;
+  overflow: hidden;
+
+  /* Kill the generic .ss-slide__btn transition on background
+     so the pseudo-element handles colour fill instead */
+  transition: box-shadow 0.35s ease, color 0s;
+}
+
+/* ── 2. Expanding blob: starts as the circle, fills the button on hover ── */
+.ss-btn--arrow::before {
+  content: '';
+  position: absolute;
+  /* Size matches the icon circle (30px) */
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #111111;
+
+  /* Sit exactly where the icon circle sits (right: 8px, vertically centred) */
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%) scale(1);
+  transform-origin: center center;
+
+  /* Smooth spring-like expansion */
+  transition: transform 0.55s cubic-bezier(0.52, 1.64, 0.37, 0.66);
+  z-index: 0;
+}
+
+/* On hover: scale large enough to cover the widest button */
+.ss-btn--arrow:hover::before {
+  transform: translateY(-50%) scale(18);
+}
+
+/* ── 3. Text label: sits above blob, flips white ── */
+.ss-btn--arrow > span:first-child {
+  position: relative;
+  z-index: 1;
+  transition: color 0.25s ease 0.05s;
+}
+.ss-btn--arrow:hover > span:first-child {
+  color: #ffffff;
+}
+
+/* ── 4. Icon circle ── */
+.ss-btn__arrow {
+  /* Circle */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+
+  /* Start dark; fades to transparent once blob has expanded */
+  background: #111111;
+  color: #ffffff;
+  transition: background 0.15s ease 0.18s;
+
+  position: relative;
+  z-index: 1;
+}
+
+/* Once blob fills the button, the circle blends in invisibly */
+.ss-btn--arrow:hover .ss-btn__arrow {
+  background: transparent;
+}
+
+/* ── 5. The SVG arrow cycles continuously on hover ── */
+.ss-btn__arrow svg {
+  display: block;
+  flex-shrink: 0;
+  /* Prepare for the cycle (won't run until hover) */
+}
+
+.ss-btn--arrow:hover .ss-btn__arrow svg {
+  animation: ss-arrow-cycle 0.75s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Solid button */
+.ss-btn--solid {
+  padding: 12px 28px;
+  background: #111111;
+  color: #ffffff;
+  border-radius: 4px;
+  border: 2px solid #111111;
+}
+.ss-btn--solid:hover {
+  background: #333333;
+  border-color: #333333;
+  transform: translateY(-1px);
+}
+
+/* Outline button */
+.ss-btn--outline {
+  padding: 12px 28px;
+  background: transparent;
+  color: inherit;
+  border-radius: 4px;
+  border: 2px solid currentColor;
+}
+.ss-btn--outline:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* Text link */
+.ss-btn--text {
+  padding: 4px 0;
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-bottom: 1px solid currentColor;
+}
+.ss-btn--text:hover {
+  opacity: 0.75;
+}
+
+/* ── Controls (bottom-right pagination + arrows) ── */
+.ss-controls {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Fraction counter */
+.ss-fraction {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-primary--family, sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ss-nav-color, #fff);
+  letter-spacing: 0.03em;
+  min-width: 32px;
+  user-select: none;
+}
+
+/* Progress line */
+.ss-progress-bar {
+  width: 80px;
+  height: 1px;
+  background: rgba(255,255,255,0.35);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.ss-progress-bar__track {
+  height: 100%;
+  background: var(--ss-nav-color, #fff);
+  transform-origin: left center;
+  transform: scaleX(0.33);
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border-radius: 2px;
+}
+
+/* Navigation arrows */
+.ss-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: var(--ss-nav-border, 1.5px) solid var(--ss-nav-color, rgba(255,255,255,0.7));
+  background: var(--ss-nav-bg, rgba(0,0,0,0));
+  color: var(--ss-nav-color, #fff);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  outline: none;
+  flex-shrink: 0;
+}
+.ss-nav:hover {
+  background: rgba(255,255,255,0.2);
+  border-color: #fff;
+  transform: scale(1.07);
+}
+.ss-nav:active {
+  transform: scale(0.95);
+}
+.ss-nav--disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.ss-nav svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ── Content entry animations ── */
+.ss-fade-in {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.ss-fade-in.ss-is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Swiper built-in overrides ── */
+.ss-wrapper .swiper-wrapper {
+  will-change: transform;
+}
+.ss-wrapper .swiper-slide {
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Tablet (≤ 1024px) ── */
+@media (max-width: 1024px) {
+  .ss-slide__content {
+    padding: 40px 48px 68px;
+  }
+
+  .ss-slide__content-inner {
+    max-width: 480px;
+  }
+
+  .ss-slide__heading {
+    font-size: clamp(1.75rem, 4vw, 3rem);
+  }
+}
+
+/* ── Mobile landscape + large phone (≤ 768px) ── */
+@media (max-width: 768px) {
+  /* Height from schema setting --ss-height-mobile */
+  .ss-swiper {
+    height: var(--ss-height-mobile, 380px);
+    min-height: 240px;
+  }
+
+  /* Content: enough bottom padding so text never overlaps controls bar (~60px) */
+  .ss-slide__content {
+    padding: 20px 20px 68px;
+  }
+
+  /* Mobile Position Utilities */
+  .ss-pos-h-mob--left   { justify-content: flex-start; text-align: left; }
+  .ss-pos-h-mob--center { justify-content: center;     text-align: center; }
+  .ss-pos-h-mob--right  { justify-content: flex-end;   text-align: right; }
+
+  .ss-pos-v-mob--top    { align-items: flex-start; }
+  .ss-pos-v-mob--middle { align-items: center; }
+  .ss-pos-v-mob--bottom { align-items: flex-end; }
+
+  /* When centred, keep text centred */
+  .ss-pos-h--center .ss-slide__content-inner {
+    width: 100%;
+  }
+
+  .ss-slide__content-inner {
+    gap: 8px;
+    max-width: min(100%, 380px);
+  }
+
+  /* Typography scale down */
+  .ss-slide__subheading {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .ss-slide__heading {
+    font-size: clamp(1.4rem, 6.5vw, 2.2rem);
+    line-height: 1.1;
+  }
+
+  .ss-slide__text {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    /* Limit to 3 lines on mobile to save space */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Button — slightly smaller */
+  .ss-btn--arrow {
+    padding: 7px 7px 7px 18px;
+    font-size: 0.85rem;
+    gap: 10px;
+  }
+
+  .ss-btn__arrow {
+    width: 28px;
+    height: 28px;
+  }
+
+  .ss-btn--arrow::before {
+    width: 28px;
+    height: 28px;
+    right: 7px;
+  }
+
+  .ss-btn--solid,
+  .ss-btn--outline {
+    padding: 10px 20px;
+    font-size: 0.85rem;
+  }
+
+  /* Controls bar */
+  .ss-controls {
+    bottom: 14px;
+    right: 14px;
+    gap: 8px;
+  }
+
+  .ss-fraction {
+    font-size: 12px;
+    min-width: 28px;
+  }
+
+  .ss-progress-bar {
+    width: 48px;
+  }
+
+  .ss-nav {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ss-nav svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* ── Small phone (≤ 480px) ── */
+@media (max-width: 480px) {
+  /* Still respect the mobile height var, no override */
+  .ss-swiper {
+    min-height: 220px;
+  }
+
+  .ss-slide__content {
+    padding: 16px 16px 62px;
+  }
+
+  .ss-slide__content-inner {
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .ss-slide__heading {
+    font-size: clamp(1.25rem, 7vw, 1.75rem);
+  }
+
+  /* Hide body text on very small screens to avoid clutter */
+  .ss-slide__text {
+    display: none;
+  }
+
+  .ss-btn--arrow {
+    padding: 6px 6px 6px 14px;
+    font-size: 0.8rem;
+    gap: 8px;
+  }
+
+  .ss-btn__arrow {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ss-btn--arrow::before {
+    width: 26px;
+    height: 26px;
+    right: 6px;
+  }
+
+  /* Tighter controls */
+  .ss-controls {
+    bottom: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .ss-progress-bar {
+    width: 36px;
+  }
+
+  .ss-nav {
+    width: 28px;
+    height: 28px;
+  }
+
+  .ss-fraction {
+    font-size: 11px;
+  }
+}
+
+/* ── Touch devices: disable hover animation (no mouse) ── */
+@media (hover: none) {
+  /* Arrow cycle animation doesn't apply without hover */
+  .ss-btn--arrow:active::before {
+    transform: translateY(-50%) scale(18);
+  }
+
+  .ss-btn--arrow:active > span:first-child {
+    color: #ffffff;
+  }
+
+  .ss-btn--arrow:active .ss-btn__arrow {
+    background: transparent;
+  }
+
+  /* Disable Ken Burns on low-end devices that may struggle */
+  @media (prefers-reduced-motion: reduce) {
+    .ss-slide__img.ss-img--animate,
+    .ss-placeholder-svg.ss-img--animate {
+      animation: none;
+    }
+
+    .ss-fade-in {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+}
+
+/* ── Reduced motion accessibility ── */
+@media (prefers-reduced-motion: reduce) {
+  .ss-slide__img.ss-img--animate,
+  .ss-placeholder-svg.ss-img--animate {
+    animation: none;
+  }
+
+  .ss-fade-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ss-btn--arrow::before {
+    transition: none;
+  }
+
+  .ss-btn--arrow:hover .ss-btn__arrow svg {
+    animation: none;
+  }
+
+  .ss-progress-bar__track {
+    transition: none;
+  }
+}

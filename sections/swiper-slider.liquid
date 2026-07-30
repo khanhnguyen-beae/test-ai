@@ -1,0 +1,806 @@
+{%- comment -%}
+  Hero Slideshow — Pebble Style
+  Full-width hero banner with overlay, animated text, and custom fraction + arrow navigation.
+{%- endcomment -%}
+
+{{ 'section-swiper-slider.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign autoplay_ms = section.settings.autoplay_delay | times: 1000
+  assign section_id  = 'ss-' | append: section.id
+  assign block_count = section.blocks.size
+  assign total_slides = block_count | at_least: 1
+-%}
+
+<div
+  id="{{ section_id }}"
+  class="ss-wrapper full-width"
+  style="--ss-height: {{ section.settings.slide_height }}; --ss-height-mobile: {{ section.settings.slide_height_mobile }};"
+>
+  <div class="swiper ss-swiper">
+    <div class="swiper-wrapper">
+
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign desktop_img = block.settings.image_desktop
+          assign mobile_img  = block.settings.image_mobile
+          assign overlay_op  = block.settings.overlay_opacity | divided_by: 100.0
+          assign btn_style   = block.settings.button_style
+          assign pos_h       = block.settings.content_position_horizontal
+          assign pos_v       = block.settings.content_position_vertical
+          assign pos_h_mob   = block.settings.content_position_horizontal_mobile
+          if pos_h_mob == 'same' or pos_h_mob == blank
+            assign pos_h_mob = pos_h
+          endif
+          assign pos_v_mob   = block.settings.content_position_vertical_mobile
+          if pos_v_mob == 'same' or pos_v_mob == blank
+            assign pos_v_mob = pos_v
+          endif
+          if forloop.first
+            assign loading_attr = 'eager'
+          else
+            assign loading_attr = 'lazy'
+          endif
+        -%}
+        <div class="swiper-slide ss-slide" {{ block.shopify_attributes }}>
+
+          {%- comment %} ── BACKGROUND IMAGE ── {% endcomment -%}
+          <div class="ss-slide__media">
+            {%- if desktop_img != blank -%}
+              {%- if mobile_img != blank -%}
+                <picture>
+                  <source
+                    media="(max-width: 767px)"
+                    srcset="{{ mobile_img | image_url: width: 767 }}"
+                  >
+                  <img
+                    src="{{ desktop_img | image_url: width: 1920 }}"
+                    srcset="
+                      {{ desktop_img | image_url: width: 1024 }} 1024w,
+                      {{ desktop_img | image_url: width: 1440 }} 1440w,
+                      {{ desktop_img | image_url: width: 1920 }} 1920w
+                    "
+                    sizes="100vw"
+                    alt="{{ desktop_img.alt | escape }}"
+                    loading="{{ loading_attr }}"
+                    class="ss-slide__img"
+                    width="{{ desktop_img.width }}"
+                    height="{{ desktop_img.height }}"
+                  >
+                </picture>
+              {%- else -%}
+                <img
+                  src="{{ desktop_img | image_url: width: 1920 }}"
+                  srcset="
+                    {{ desktop_img | image_url: width: 750 }} 750w,
+                    {{ desktop_img | image_url: width: 1024 }} 1024w,
+                    {{ desktop_img | image_url: width: 1440 }} 1440w,
+                    {{ desktop_img | image_url: width: 1920 }} 1920w
+                  "
+                  sizes="100vw"
+                  alt="{{ desktop_img.alt | escape }}"
+                  loading="{{ loading_attr }}"
+                  class="ss-slide__img"
+                  width="{{ desktop_img.width }}"
+                  height="{{ desktop_img.height }}"
+                >
+              {%- endif -%}
+            {%- else -%}
+              <div class="ss-slide__placeholder">
+                {%- capture placeholder_name -%}lifestyle-{{ forloop.index | modulo: 2 | plus: 1 }}{%- endcapture -%}
+                {{ placeholder_name | placeholder_svg_tag: 'ss-placeholder-svg' }}
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- comment %} ── OVERLAY ── {% endcomment -%}
+          {%- if block.settings.show_overlay -%}
+            <div
+              class="ss-slide__overlay"
+              style="--overlay-opacity: {{ overlay_op }}; --overlay-direction: {{ block.settings.overlay_direction }};"
+            ></div>
+          {%- endif -%}
+
+          {%- comment %} ── CONTENT ── {% endcomment -%}
+          <div class="ss-slide__content ss-pos-h--{{ pos_h }} ss-pos-v--{{ pos_v }} ss-pos-h-mob--{{ pos_h_mob }} ss-pos-v-mob--{{ pos_v_mob }}">
+            <div class="ss-slide__content-inner">
+
+              {%- if block.settings.subheading != blank -%}
+                <p class="ss-slide__subheading ss-fade-in" style="animation-delay: 0s;">
+                  {{- block.settings.subheading | escape -}}
+                </p>
+              {%- endif -%}
+
+              {%- if block.settings.heading != blank -%}
+                <{{ block.settings.heading_tag }} class="ss-slide__heading ss-fade-in" style="animation-delay: .1s;">
+                  {{- block.settings.heading -}}
+                </{{ block.settings.heading_tag }}>
+              {%- endif -%}
+
+              {%- if block.settings.text != blank -%}
+                <div class="ss-slide__text ss-fade-in" style="animation-delay: .2s;">
+                  {{ block.settings.text }}
+                </div>
+              {%- endif -%}
+
+              {%- if block.settings.button_label != blank -%}
+                <div class="ss-slide__btn-wrap ss-fade-in" style="animation-delay: .3s;">
+                  <a
+                    href="{{ block.settings.button_link | default: '#' }}"
+                    class="ss-slide__btn ss-btn--{{ btn_style }}"
+                    {%- if block.settings.button_link_opens_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}
+                  >
+                    <span>{{ block.settings.button_label | escape }}</span>
+                    {%- if btn_style == 'arrow' -%}
+                      <span class="ss-btn__arrow" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="5" y1="12" x2="19" y2="12"></line>
+                          <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                      </span>
+                    {%- endif -%}
+                  </a>
+                </div>
+              {%- endif -%}
+
+            </div>
+          </div>
+
+        </div>
+      {%- else -%}
+        {%- comment %} ── PLACEHOLDER SLIDES when no blocks added ── {% endcomment -%}
+        {%- for i in (1..3) -%}
+          <div class="swiper-slide ss-slide">
+            <div class="ss-slide__media">
+              <div class="ss-slide__placeholder">
+                {%- capture placeholder_name -%}lifestyle-{{ i | modulo: 2 | plus: 1 }}{%- endcapture -%}
+                {{ placeholder_name | placeholder_svg_tag: 'ss-placeholder-svg' }}
+              </div>
+            </div>
+            <div class="ss-slide__overlay" style="--overlay-opacity: 0.35; --overlay-direction: to right;"></div>
+            <div class="ss-slide__content ss-pos-h--left ss-pos-v--bottom">
+              <div class="ss-slide__content-inner">
+                <p class="ss-slide__subheading">Slide Label</p>
+                <h2 class="ss-slide__heading">Your Slide Heading {{ i }}</h2>
+                <div class="ss-slide__btn-wrap">
+                  <a href="#" class="ss-slide__btn ss-btn--arrow">
+                    <span>Shop Collection</span>
+                    <span class="ss-btn__arrow" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- endfor -%}
+
+    </div>
+
+    {%- comment %} ── NAVIGATION CONTROLS ── {% endcomment -%}
+    {%- if section.settings.show_navigation -%}
+      <div class="ss-controls">
+        {%- if section.settings.show_pagination -%}
+          <div class="ss-fraction" aria-live="polite">
+            <span class="ss-fraction__current">1</span>
+            <span class="ss-fraction__sep">/</span>
+            <span class="ss-fraction__total">{{ total_slides }}</span>
+          </div>
+          <div class="ss-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div class="ss-progress-bar__track"></div>
+          </div>
+        {%- endif -%}
+
+        <button
+          class="ss-nav ss-nav--prev"
+          type="button"
+          aria-label="{{ 'general.slider.previous_slide' | t | default: 'Previous slide' }}"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button
+          class="ss-nav ss-nav--next"
+          type="button"
+          aria-label="{{ 'general.slider.next_slide' | t | default: 'Next slide' }}"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+{%- comment %} ── SECTION-LEVEL STYLE VARS ── {% endcomment -%}
+{%- liquid
+  assign nav_alpha     = section.settings.nav_color_opacity     | divided_by: 100.0
+  assign nav_bg_alpha  = section.settings.nav_bg_opacity        | divided_by: 100.0
+  assign text_alpha    = section.settings.content_color_opacity | divided_by: 100.0
+-%}
+{% style %}
+  #{{ section_id }} {
+    --ss-height: {{ section.settings.slide_height }};
+    --ss-height-mobile: {{ section.settings.slide_height_mobile }};
+    --ss-nav-color: {{ section.settings.nav_color | color_modify: 'alpha', nav_alpha }};
+    --ss-nav-bg: {{ section.settings.nav_background | color_modify: 'alpha', nav_bg_alpha }};
+    --ss-content-color: {{ section.settings.content_color | color_modify: 'alpha', text_alpha }};
+    --ss-nav-border: {% if section.settings.show_nav_border %}1.5px{% else %}0px{% endif %};
+  }
+{% endstyle %}
+
+{%- comment %} ── JAVASCRIPT ── {% endcomment -%}
+<script>
+(function () {
+  'use strict';
+
+  var SECTION_ID   = '{{ section_id }}';
+  var TOTAL        = {{ total_slides }};
+  var AUTOPLAY     = {{ section.settings.enable_autoplay | json }};
+  var DELAY_MS     = {{ autoplay_ms }};
+  var LOOP         = {{ section.settings.enable_loop | json }};
+  var EFFECT       = '{{ section.settings.slide_effect }}';
+  var SHOW_NAV     = {{ section.settings.show_navigation | json }};
+  var SHOW_PAG     = {{ section.settings.show_pagination | json }};
+
+  function init() {
+    if (typeof Swiper === 'undefined') {
+      setTimeout(init, 80);
+      return;
+    }
+
+    var wrapper   = document.getElementById(SECTION_ID);
+    if (!wrapper) return;
+
+    var swiperEl  = wrapper.querySelector('.ss-swiper');
+    if (!swiperEl) return;
+
+    /* Destroy old instance on hot-reload */
+    if (swiperEl.swiper) {
+      swiperEl.swiper.destroy(true, true);
+    }
+
+    var prevBtn   = wrapper.querySelector('.ss-nav--prev');
+    var nextBtn   = wrapper.querySelector('.ss-nav--next');
+    var fracCur   = wrapper.querySelector('.ss-fraction__current');
+    var fracTotal = wrapper.querySelector('.ss-fraction__total');
+    var track     = wrapper.querySelector('.ss-progress-bar__track');
+
+    var opts = {
+      effect       : EFFECT,
+      loop         : LOOP,
+      speed        : 700,
+      grabCursor   : true,
+    };
+
+    if (SHOW_NAV && prevBtn && nextBtn) {
+      opts.navigation = {
+        prevEl       : prevBtn,
+        nextEl       : nextBtn,
+        disabledClass: 'ss-nav--disabled',
+      };
+    }
+
+    if (AUTOPLAY) {
+      opts.autoplay = {
+        delay               : DELAY_MS,
+        disableOnInteraction: false,
+        pauseOnMouseEnter   : true,
+      };
+    }
+
+    if (EFFECT === 'fade') {
+      opts.fadeEffect = { crossFade: true };
+    }
+
+    var swiper = new Swiper(swiperEl, opts);
+
+    /* ── Update fraction counter & progress bar ── */
+    function updateFraction() {
+      var idx = LOOP ? swiper.realIndex : swiper.activeIndex;
+      var cur = (idx % TOTAL) + 1;
+      if (fracCur)   fracCur.textContent   = cur;
+      if (fracTotal) fracTotal.textContent = TOTAL;
+      if (track) {
+        track.style.transform = 'scaleX(' + (cur / TOTAL) + ')';
+      }
+    }
+
+    /* ── Show active slide content immediately (no flash) ── */
+    function showActiveSlide(animate) {
+      var active = swiperEl.querySelector('.swiper-slide-active');
+      if (!active) return;
+      active.querySelectorAll('.ss-fade-in').forEach(function (el, i) {
+        if (animate) {
+          /* staggered entrance */
+          el.classList.remove('ss-is-visible');
+          setTimeout(function () { el.classList.add('ss-is-visible'); }, i * 120);
+        } else {
+          /* instant — used when editor fires without slide change */
+          el.classList.add('ss-is-visible');
+        }
+      });
+    }
+
+    /* ── Hide content on slides that are NOT active ── */
+    function hideInactiveSlides() {
+      swiperEl.querySelectorAll('.swiper-slide:not(.swiper-slide-active)').forEach(function (slide) {
+        slide.querySelectorAll('.ss-fade-in').forEach(function (el) {
+          el.classList.remove('ss-is-visible');
+        });
+      });
+    }
+
+    /* ── Restart zoom-pulse animation on the active slide's image ── */
+    function triggerZoom() {
+      var active = swiperEl.querySelector('.swiper-slide-active');
+      if (!active) return;
+
+      /* Target both real images and placeholder SVGs */
+      var imgs = active.querySelectorAll('.ss-slide__img, .ss-placeholder-svg');
+      imgs.forEach(function (img) {
+        /* Remove class to stop current animation */
+        img.classList.remove('ss-img--animate');
+        /* Force browser to acknowledge the removal (reflow trick) */
+        /* eslint-disable-next-line no-unused-expressions */
+        void img.offsetWidth;
+        /* Re-add class → animation restarts from 0% */
+        img.classList.add('ss-img--animate');
+      });
+    }
+
+    /* After Swiper initialises: show slide 1 content + start zoom */
+    swiper.on('afterInit', function () {
+      updateFraction();
+      /* Small delay lets Swiper finish painting before we animate */
+      setTimeout(function () {
+        showActiveSlide(true);
+        triggerZoom();
+      }, 60);
+    });
+
+    /* Fraction update on every change */
+    swiper.on('slideChange', function () {
+      updateFraction();
+    });
+
+    /*
+     * TransitionEnd = new slide is fully in place and has received
+     * .swiper-slide-active — safe to read querySelector('.swiper-slide-active')
+     */
+    swiper.on('slideChangeTransitionEnd', function () {
+      hideInactiveSlides();
+      showActiveSlide(true);
+      triggerZoom();
+    });
+  }
+
+  /* Boot */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  /* ── Shopify Theme Editor events ── */
+  var SHOPIFY_SECTION_ID = '{{ section.id }}';
+
+  /* Full section HTML reload (e.g. adding/removing a block) */
+  document.addEventListener('shopify:section:load', function (e) {
+    if (e.detail && e.detail.sectionId === SHOPIFY_SECTION_ID) {
+      init();
+    }
+  });
+
+  /*
+   * User clicks a section or block in the editor sidebar —
+   * content must be visible immediately, no slide needed.
+   */
+  document.addEventListener('shopify:section:select', function (e) {
+    if (e.detail && e.detail.sectionId === SHOPIFY_SECTION_ID) {
+      var wrapper  = document.getElementById(SECTION_ID);
+      var swiperEl = wrapper && wrapper.querySelector('.ss-swiper');
+      if (!swiperEl) return;
+      swiperEl.querySelectorAll('.swiper-slide-active .ss-fade-in').forEach(function (el) {
+        el.classList.add('ss-is-visible');
+      });
+    }
+  });
+
+  document.addEventListener('shopify:block:select', function (e) {
+    if (e.detail && e.detail.sectionId === SHOPIFY_SECTION_ID) {
+      var wrapper  = document.getElementById(SECTION_ID);
+      var swiperEl = wrapper && wrapper.querySelector('.ss-swiper');
+      if (!swiperEl) return;
+      /* Show ALL slides' content in editor so merchant sees changes live */
+      swiperEl.querySelectorAll('.ss-fade-in').forEach(function (el) {
+        el.classList.add('ss-is-visible');
+      });
+    }
+  });
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Hero Slideshow",
+  "tag": "section",
+  "class": "section-hero-slideshow",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Slideshow"
+    },
+    {
+      "type": "select",
+      "id": "slide_height",
+      "label": "Slide height (Desktop)",
+      "options": [
+        { "value": "auto",  "label": "Adapt to image" },
+        { "value": "400px", "label": "Small — 400px" },
+        { "value": "560px", "label": "Medium — 560px" },
+        { "value": "700px", "label": "Large — 700px" },
+        { "value": "85vh",  "label": "85% of screen height" },
+        { "value": "100vh", "label": "Full screen height" }
+      ],
+      "default": "560px"
+    },
+    {
+      "type": "select",
+      "id": "slide_height_mobile",
+      "label": "Slide height (Mobile)",
+      "options": [
+        { "value": "240px", "label": "Extra Small — 240px" },
+        { "value": "300px", "label": "Small — 300px" },
+        { "value": "380px", "label": "Medium — 380px" },
+        { "value": "480px", "label": "Large — 480px" },
+        { "value": "60vw",  "label": "60% of screen width" },
+        { "value": "75vw",  "label": "75% of screen width" },
+        { "value": "100vw", "label": "Square (100vw)" },
+        { "value": "70vh",  "label": "70% of screen height" },
+        { "value": "100vh", "label": "Full screen height" }
+      ],
+      "default": "380px"
+    },
+    {
+      "type": "select",
+      "id": "slide_effect",
+      "label": "Transition effect",
+      "options": [
+        { "value": "slide", "label": "Slide" },
+        { "value": "fade",  "label": "Fade" }
+      ],
+      "default": "slide"
+    },
+    {
+      "type": "header",
+      "content": "Autoplay"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_autoplay",
+      "label": "Enable autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_delay",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Delay between slides",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_loop",
+      "label": "Enable infinite loop",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination",
+      "label": "Show slide counter and progress bar",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "nav_color",
+      "label": "Navigation color (arrows, counter, progress)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "nav_color_opacity",
+      "label": "Navigation color opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "color",
+      "id": "nav_background",
+      "label": "Navigation button background",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "nav_bg_opacity",
+      "label": "Navigation background opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "show_nav_border",
+      "label": "Show border on navigation arrows",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "color",
+      "id": "content_color",
+      "label": "Default text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "content_color_opacity",
+      "label": "Text color opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "limit": 10,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Images"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_desktop",
+          "label": "Desktop image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Mobile image",
+          "info": "Optional. Uses desktop image when not set."
+        },
+        {
+          "type": "header",
+          "content": "Overlay"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_overlay",
+          "label": "Show overlay",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "min": 0,
+          "max": 90,
+          "step": 5,
+          "unit": "%",
+          "label": "Overlay opacity",
+          "default": 35
+        },
+        {
+          "type": "select",
+          "id": "overlay_direction",
+          "label": "Overlay gradient direction",
+          "options": [
+            { "value": "to right",        "label": "Left to right" },
+            { "value": "to left",         "label": "Right to left" },
+            { "value": "to bottom",       "label": "Top to bottom" },
+            { "value": "to top",          "label": "Bottom to top" },
+            { "value": "to bottom right", "label": "Diagonal ↘" }
+          ],
+          "default": "to right"
+        },
+        {
+          "type": "header",
+          "content": "Content position"
+        },
+        {
+          "type": "select",
+          "id": "content_position_horizontal",
+          "label": "Horizontal position (Desktop)",
+          "options": [
+            { "value": "left",   "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right",  "label": "Right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "select",
+          "id": "content_position_vertical",
+          "label": "Vertical position (Desktop)",
+          "options": [
+            { "value": "top",    "label": "Top" },
+            { "value": "middle", "label": "Middle" },
+            { "value": "bottom", "label": "Bottom" }
+          ],
+          "default": "bottom"
+        },
+        {
+          "type": "select",
+          "id": "content_position_horizontal_mobile",
+          "label": "Horizontal position (Mobile)",
+          "options": [
+            { "value": "same",   "label": "Same as Desktop" },
+            { "value": "left",   "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right",  "label": "Right" }
+          ],
+          "default": "same"
+        },
+        {
+          "type": "select",
+          "id": "content_position_vertical_mobile",
+          "label": "Vertical position (Mobile)",
+          "options": [
+            { "value": "same",   "label": "Same as Desktop" },
+            { "value": "top",    "label": "Top" },
+            { "value": "middle", "label": "Middle" },
+            { "value": "bottom", "label": "Bottom" }
+          ],
+          "default": "same"
+        },
+        {
+          "type": "header",
+          "content": "Text"
+        },
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "Little Moments"
+        },
+        {
+          "type": "textarea",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Wrapped in Warmth"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Heading HTML tag",
+          "options": [
+            { "value": "h1", "label": "H1 — Main title" },
+            { "value": "h2", "label": "H2 — Section title" },
+            { "value": "h3", "label": "H3 — Sub-section" }
+          ],
+          "default": "h2"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Body text"
+        },
+        {
+          "type": "header",
+          "content": "Button"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Shop Collection"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "options": [
+            { "value": "arrow",   "label": "Pill with arrow (Pebble)" },
+            { "value": "solid",   "label": "Solid filled" },
+            { "value": "outline", "label": "Outline / border" },
+            { "value": "text",    "label": "Text link with underline" }
+          ],
+          "default": "arrow"
+        },
+        {
+          "type": "checkbox",
+          "id": "button_link_opens_new_tab",
+          "label": "Open link in new tab",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Slideshow",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "subheading": "New Season",
+            "heading": "Wrapped in Warmth",
+            "button_label": "Shop Collection",
+            "button_style": "arrow",
+            "overlay_opacity": 35,
+            "overlay_direction": "to right",
+            "content_position_horizontal": "left",
+            "content_position_vertical": "bottom",
+            "show_overlay": true
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "subheading": "Little Moments",
+            "heading": "Feel at Home",
+            "button_label": "Explore Now",
+            "button_style": "arrow",
+            "overlay_opacity": 35,
+            "overlay_direction": "to right",
+            "content_position_horizontal": "left",
+            "content_position_vertical": "bottom",
+            "show_overlay": true
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "subheading": "Best Sellers",
+            "heading": "Timeless Essentials",
+            "button_label": "View All",
+            "button_style": "arrow",
+            "overlay_opacity": 35,
+            "overlay_direction": "to right",
+            "content_position_horizontal": "left",
+            "content_position_vertical": "bottom",
+            "show_overlay": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
